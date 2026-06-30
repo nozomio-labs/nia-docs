@@ -1,0 +1,87 @@
+---
+title: 'April 2026 Update'
+description: 'Vaults, shell-docs API, document agent v2, passwordless signup, and more'
+---
+
+# April 2026 Update
+
+**Released:** April 14, 2026
+
+This release brings a major new **Vaults** system for building knowledge bases, a **shell-docs API** for indexing documentation from the terminal, a revamped **document agent v2** with citations and structured output, **passwordless signup**, and numerous performance and reliability improvements.
+
+---
+
+## Added
+
+### Knowledge Base Vaults
+- **Vaults system** — Create writable wiki-style knowledge bases that mount on top of existing Nia sources. Vaults support ingest, sync, and lint operations (Karpathy-style pattern) with a daily auto-sync cron. Includes 12 API endpoints for vault CRUD, source linking, search, and workflow management. ([#412](https://github.com/nozomio-labs/nia-app/pull/412), [#415](https://github.com/nozomio-labs/nia-app/pull/415))
+- **Vault agent** — AI-powered vault interactions with an enhanced search palette, reactive triggers for content updates, and graph/tree navigation with wikilink support. ([#412](https://github.com/nozomio-labs/nia-app/pull/412))
+- **Vault knowledge-base enhancements** — Lint intelligence for orphaned/stale pages, graph visualization, and index summaries for vault content. ([#425](https://github.com/nozomio-labs/nia-app/pull/425))
+- **All source types in vault picker** — Vaults can now seed from any source type, not just a limited subset. ([#423](https://github.com/nozomio-labs/nia-app/pull/423))
+
+### Shell-Docs API
+- **Shell-docs API** — A lightweight documentation indexing service that crawls sites via Firecrawl and writes directly to Postgres FS (no embeddings required). Includes 8 unauthenticated endpoints with IP-based rate limiting (10k/day) and a Hatchet workflow for async indexing of large sites. ([#398](https://github.com/nozomio-labs/nia-app/pull/398), [#399](https://github.com/nozomio-labs/nia-app/pull/399), [#400](https://github.com/nozomio-labs/nia-app/pull/400))
+- **Bulk /dump and /load endpoints** — Export and import shell-docs data with gzip compression support for efficient transfers. ([#399](https://github.com/nozomio-labs/nia-app/pull/399))
+
+### Filesystem & Execution
+- **FS exec endpoint** — New `POST /v2/fs/{source_id}/exec` endpoint for sandboxed shell command execution against repo-backed sources, with vault workflow lock and public namespace guards. ([#425](https://github.com/nozomio-labs/nia-app/pull/425))
+- **Shell exec service** — Sandboxed command execution service integrated with the vault and filesystem layers. ([#425](https://github.com/nozomio-labs/nia-app/pull/425))
+
+### Onboarding & Account
+- **Passwordless API-first signup** — Replaced the 3-step password flow with a 2-step passwordless flow: signup returns a read-only API key immediately, then email verification upgrades it to full access. Includes login/verify for returning users. Old endpoints are kept with deprecation headers. ([#395](https://github.com/nozomio-labs/nia-app/pull/395))
+- **One-command onboarding** — Replaced the MCP setup step with a single install command plus agent-guided configuration, simplifying the new user experience. ([#425](https://github.com/nozomio-labs/nia-app/pull/425))
+- **Context export/import** — Export all sources, contexts, categories, and preferences as a JSON manifest for cross-account migration. Global sources link instantly; private repos queue for re-indexing. ([#410](https://github.com/nozomio-labs/nia-app/pull/410))
+- **Quickstart carousel on home page** — Moved the quickstart carousel from the sidebar to the home page for better visibility. ([#424](https://github.com/nozomio-labs/nia-app/pull/424))
+
+### Training Telemetry
+- **Retrieval telemetry pipeline** — Training-grade retrieval logs across v2 search paths, with feedback ingestion (backend + frontend), refinement detection, sampling, trajectories, GCS export, dedup, and privacy controls. ([#406](https://github.com/nozomio-labs/nia-app/pull/406))
+- **Shell-docs telemetry** — `/telemetry` endpoint for shell-docs usage tracking with retrieval log collection for full training data capture. ([#400](https://github.com/nozomio-labs/nia-app/pull/400))
+
+### Other Features
+- **Real-time indexing progress** — Connectors now show live indexing progress in the UI with pending state guards and source reset on re-index. ([#403](https://github.com/nozomio-labs/nia-app/pull/403))
+- **Feedback attachments** — Support for file attachments in feedback submissions, plus Dropbox text extraction and install card agent tab. ([#401](https://github.com/nozomio-labs/nia-app/pull/401))
+- **Nested llms.txt resolution** — Documentation sources now resolve nested `llms.txt` files for deeper site coverage. ([#422](https://github.com/nozomio-labs/nia-app/pull/422))
+
+---
+
+## Changed
+
+- **SDK versions bumped** — Python SDK to `1.1.0`, TypeScript SDK to `0.5.0`, with regenerated OpenAPI specs. PyPI package name corrected to `nia-ai-py`. ([#410](https://github.com/nozomio-labs/nia-app/pull/410))
+- **nia-sync bumped to 0.2.4** — Sync client updated to latest version. ([#427](https://github.com/nozomio-labs/nia-app/pull/427))
+- **Vault performance** — Parallel batches, disabled thinking mode, fixed JSON parsing, and model tiering for faster vault ingestion. ([#415](https://github.com/nozomio-labs/nia-app/pull/415))
+- **Search performance** — Added timeout guards and model downgrades for query latency improvement. ([#418](https://github.com/nozomio-labs/nia-app/pull/418))
+- **Rate limits increased** — Burst and concurrency caps bumped across all pricing tiers. ([#409](https://github.com/nozomio-labs/nia-app/pull/409))
+- **Security headers** — Added missing security headers to Next.js config, then refactored to remove inline header configuration in favor of proper middleware. ([#419](https://github.com/nozomio-labs/nia-app/pull/419), [#420](https://github.com/nozomio-labs/nia-app/pull/420))
+- **Outbound emails disabled** — Disabled Resend welcome and subscription emails to reduce unwanted notifications. ([#421](https://github.com/nozomio-labs/nia-app/pull/421))
+
+---
+
+## Deprecated
+
+- **Password-based auth endpoints** — The old `bootstrap-key` and `login-key` endpoints are deprecated in favor of the new passwordless signup/verify flow. They remain functional but include deprecation headers. ([#395](https://github.com/nozomio-labs/nia-app/pull/395))
+
+---
+
+## Fixed
+
+- **Local folder search scoping** — Scoped `local_folder` queries no longer silently fall back to public search results; `organization_id` is now properly forwarded. ([#404](https://github.com/nozomio-labs/nia-app/pull/404), [#405](https://github.com/nozomio-labs/nia-app/pull/405))
+- **Dropbox OAuth redirect** — OAuth callback now uses the stored `redirect_uri` to prevent http/https mismatch errors. ([#402](https://github.com/nozomio-labs/nia-app/pull/402))
+- **Sources consistency** — Web UI and CLI now show consistent source lists (fixes nia-cli#14). ([#401](https://github.com/nozomio-labs/nia-app/pull/401))
+- **Vault stale locks** — Stale workflow locks now auto-expire after 2 hours, preventing vaults from getting permanently locked. ([#414](https://github.com/nozomio-labs/nia-app/pull/414))
+- **Vault ingest yield** — Restored `asyncio.sleep(0)` yield in the ingest loop to prevent event loop blocking. ([#416](https://github.com/nozomio-labs/nia-app/pull/416))
+- **Indexing upserts** — Sync TurboPuffer upserts now run in `asyncio.to_thread` to avoid blocking the async event loop. ([#417](https://github.com/nozomio-labs/nia-app/pull/417))
+- **Shell-docs validation** — Doc URLs are now validated and Firecrawl errors are properly propagated instead of silently failing. ([#411](https://github.com/nozomio-labs/nia-app/pull/411))
+- **Worker watchdog** — Improved log visibility for worker watchdog, fixed vault regex parsing and CLI score display. ([#413](https://github.com/nozomio-labs/nia-app/pull/413))
+- **Local sync CLI** — File mtime values are now coerced to integers for stable sync comparisons. ([#410](https://github.com/nozomio-labs/nia-app/pull/410))
+- **Telemetry bugs** — Fixed `sent_to_llm` matching, timezone handling, decorator issues, and missing indexes from e2e testing. ([#406](https://github.com/nozomio-labs/nia-app/pull/406))
+
+---
+
+## Contributors
+
+- **Arlan Rakhmetzhanov** — Vaults, shell-docs, filesystem exec, onboarding, telemetry, performance improvements
+- **Chenxin Yan** — Shell-docs URL validation, outbound email fix
+
+---
+
+*For the complete list of changes, see the [commit history on GitHub](https://github.com/nozomio-labs/nia-app/commits/main).*
