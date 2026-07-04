@@ -155,7 +155,8 @@
           {
             "group": "Changelog",
             "pages": [
-              "changelog/overview"
+              "changelog/overview",
+              "changelog/2026-04"
             ]
           }
         ]
